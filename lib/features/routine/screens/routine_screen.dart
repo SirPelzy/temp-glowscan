@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:glowscan_app/core/theme/app_theme.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glowscan_app/features/common/widgets/main_navigation.dart';
 
 // Placeholder model for a routine step
 class RoutineStep {
@@ -17,37 +19,54 @@ class RoutineStep {
   });
 }
 
-class RoutineScreen extends StatefulWidget {
+class RoutineScreen extends ConsumerStatefulWidget {
   const RoutineScreen({super.key});
 
   @override
-  State<RoutineScreen> createState() => _RoutineScreenState();
+  ConsumerState<RoutineScreen> createState() => _RoutineScreenState();
 }
 
-class _RoutineScreenState extends State<RoutineScreen> {
+class _RoutineScreenState extends ConsumerState<RoutineScreen> {
   // State for the Morning/Night toggle
   bool _isMorning = true;
 
   // Mock data - this would be fetched from your backend via a Riverpod provider
   final List<RoutineStep> _morningRoutine = [
-    RoutineStep(title: 'Step 1: Cleanser', productName: 'Gentle Foaming Cleanser', productImageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB_MU1-OMT-BG5_QdVTaMhjalLOzUfq148IsmsjanwiC_QW7LCw3h5Vtr0cmw7_DFy3SO7Ik7LgkX2AH-UhXxAg7neJcTjgbmKboB-nQZ6iEaUsFpCitDPK3Gg2ZKweVJjvxL0AoxNKLXyAYf9pdyvh3UVkpTmv5dt5PEkCMUD9aYZE9zrGB1-WqA9Y6tDe3y9uBl_GUTeUujthNG6828zqxL4ZekzQ5RuA26Thx__yT4Qg4Sl7o1DecgNChRnA731EfOEtPQS42blG'),
-    RoutineStep(title: 'Step 2: Serum', productName: 'Vitamin C Serum', productImageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBsdTULsK5I9AcOT5Z7Sd9jyA8JSJo6Y1SMvjZbOlMrL3vYW8N-_iji9sbi46C7DiVFPE0L44H-p6ANEOVb-p4E9gTPf96uAjC_gMGfrEC3BpQtO1GuyW9NvkWOdiuEOTYqOp0_BJF7a41pYdV13IEPMsnWNRiBbd0uns-XqwgrMZMiPuhYhwgmAkIIKp8rRQGNofiGON6-qCZJperP9ml1otR6FvZhdQZb-D4vPLRaM8DMh7meNRV04zY8sTMSCL-9DYd1wlhn18AO'),
-    RoutineStep(title: 'Step 3: Moisturizer', productName: 'Hydrating Daily Moisturizer', productImageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC2yYe7Ay9UuEwvpqnDNyYwylSXTCqgLOkVHBZQNQFzYiHM4Id4TLJLr6bgHt4hCpMRV0oKf2sLijinmqiQwpEF7vmcpnEUPtcCfuWhjX5rIqQ6RmaISqGebAppLLrJnPB5ndKqzvgieKQiUgDevUpmVY5oRkW_oaCPWQAVuasBkMqB1uoSO5uX-G_cKFMHZpuWDD0C5Odcit2oDQuh0Dt82oKf9BFLT6Q_QsVElqHqVevtw4txfRX1tKeoVPEz0llaI3JkLHKomL93'),
-    RoutineStep(title: 'Step 4: Sunscreen', productName: 'Broad Spectrum SPF 30', productImageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBbb4cIcS3vVoNpGU0g6OFdCjLdGGaCb1HZ1cEAeRJ5kBlZHqkRT0Lq5c875uk20dbJXgIOg8bPJJ6Ntig7xo9aojAw_ZYEZyIHWFJ6o29U-fcv-JIWtpMqlt_qNL58UO59Nt6X9VBlcD7QE189aV_pr8_DD-ihe5s4Cjt85dzbrxAjEqdhbtQ6Z-F9V14pEl7PdU_IhurWWF0Hs1cXjlBTrsSj-plDMu4W716sKqeyXxTVcc5EDczRawHp6xhnUTdoqAyYT6gjejfC'),
+    RoutineStep(
+        title: 'Step 1: Cleanser',
+        productName: 'Gentle Foaming Cleanser',
+        productImageUrl:
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuB_MU1-OMT-BG5_QdVTaMhjalLOzUfq148IsmsjanwiC_QW7LCw3h5Vtr0cmw7_DFy3SO7Ik7LgkX2AH-UhXxAg7neJcTjgbmKboB-nQZ6iEaUsFpCitDPK3Gg2ZKweVJjvxL0AoxNKLXyAYf9pdyvh3UVkpTmv5dt5PEkCMUD9aYZE9zrGB1-WqA9Y6tDe3y9uBl_GUTeUujthNG6828zqxL4ZekzQ5RuA26Thx__yT4Qg4Sl7o1DecgNChRnA731EfOEtPQS42blG'),
+    RoutineStep(
+        title: 'Step 2: Serum',
+        productName: 'Vitamin C Serum',
+        productImageUrl:
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuBsdTULsK5I9AcOT5Z7Sd9jyA8JSJo6Y1SMvjZbOlMrL3vYW8N-_iji9sbi46C7DiVFPE0L44H-p6ANEOVb-p4E9gTPf96uAjC_gMGfrEC3BpQtO1GuyW9NvkWOdiuEOTYqOp0_BJF7a41pYdV13IEPMsnWNRiBbd0uns-XqwgrMZMiPuhYhwgmAkIIKp8rRQGNofiGON6-qCZJperP9ml1otR6FvZhdQZb-D4vPLRaM8DMh7meNRV04zY8sTMSCL-9DYd1wlhn18AO'),
+    RoutineStep(
+        title: 'Step 3: Moisturizer',
+        productName: 'Hydrating Daily Moisturizer',
+        productImageUrl:
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuC2yYe7Ay9UuEwvpqnDNyYwylSXTCqgLOkVHBZQNQFzYiHM4Id4TLJLr6bgHt4hCpMRV0oKf2sLijinmqiQwpEF7vmcpnEUPtcCfuWhjX5rIqQ6RmaISqGebAppLLrJnPB5ndKqzvgieKQiUgDevUpmVY5oRkW_oaCPWQAVuasBkMqB1uoSO5uX-G_cKFMHZpuWDD0C5Odcit2oDQuh0Dt82oKf9BFLT6Q_QsVElqHqVevtw4txfRX1tKeoVPEz0llaI3JkLHKomL93'),
+    RoutineStep(
+        title: 'Step 4: Sunscreen',
+        productName: 'Broad Spectrum SPF 30',
+        productImageUrl:
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuBbb4cIcS3vVoNpGU0g6OFdCjLdGGaCb1HZ1cEAeRJ5kBlZHqkRT0Lq5c875uk20dbJXgIOg8bPJJ6Ntig7xo9aojAw_ZYEZyIHWFJ6o29U-fcv-JIWtpMqlt_qNL58UO59Nt6X9VBlcD7QE189aV_pr8_DD-ihe5s4Cjt85dzbrxAjEqdhbtQ6Z-F9V14pEl7PdU_IhurWWF0Hs1cXjlBTrsSj-plDMu4W716sKqeyXxTVcc5EDczRawHp6xhnUTdoqAyYT6gjejfC'),
   ];
-  
+
   // TODO: Add a _nightRoutine list
 
   @override
   Widget build(BuildContext context) {
     // Determine which routine list to show
-    final currentRoutine = _isMorning ? _morningRoutine : []; // Replace [] with _nightRoutine
+    final currentRoutine =
+        _isMorning ? _morningRoutine : []; // Replace [] with _nightRoutine
 
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: SvgPicture.asset('assets/images/x-close.svg'),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => ref.read(mainScreenIndexProvider.notifier).state = 0,
         ),
         title: const Text('Routine', style: AppTheme.heading2),
         centerTitle: true,
@@ -148,7 +167,6 @@ class _SegmentedControlButton extends StatelessWidget {
   }
 }
 
-
 class _RoutineStepCard extends StatelessWidget {
   final RoutineStep step;
   final ValueChanged<bool?> onChanged;
@@ -164,7 +182,9 @@ class _RoutineStepCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 16.0, bottom: 8.0),
-            child: Text(step.title, style: AppTheme.bodyText.copyWith(fontSize: 18, fontWeight: FontWeight.bold)),
+            child: Text(step.title,
+                style: AppTheme.bodyText
+                    .copyWith(fontSize: 18, fontWeight: FontWeight.bold)),
           ),
           Row(
             children: [
@@ -183,8 +203,11 @@ class _RoutineStepCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Product Recommendation', style: AppTheme.bodyText.copyWith(fontWeight: FontWeight.w500)),
-                  Text(step.productName, style: AppTheme.subtitle.copyWith(fontSize: 14)),
+                  Text('Product Recommendation',
+                      style: AppTheme.bodyText
+                          .copyWith(fontWeight: FontWeight.w500)),
+                  Text(step.productName,
+                      style: AppTheme.subtitle.copyWith(fontSize: 14)),
                 ],
               )
             ],
@@ -198,7 +221,8 @@ class _RoutineStepCard extends StatelessWidget {
                 onChanged: onChanged,
                 activeColor: const Color(0xFFEEBDCE),
                 side: const BorderSide(color: AppTheme.border, width: 2),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(4)),
               ),
             ],
           )

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "199495953656",
+    "project_id": "glowscan-b48f6",
+    "storage_bucket": "glowscan-b48f6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:199495953656:android:89732c6187453544015f0d",
+        "android_client_info": {
+          "package_name": "com.android.application"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDDs1TJ8qSUwXslwNiiabMLPXeN9q8Whyc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,46 +1,76 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glowscan_app/core/providers/auth_provider.dart';
 import 'package:glowscan_app/core/theme/app_theme.dart';
+import 'package:glowscan_app/features/auth/screens/login_screen.dart';
+import 'package:glowscan_app/features/common/widgets/main_navigation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:glowscan_app/features/auth/screens/onboarding_screen.dart';
-import 'package:glowscan_app/features/common/widgets/main_screen.dart';
-// You might need a service to check for an existing auth token
-// import 'package:glowscan_app/core/services/secure_storage_service.dart';
-
-// --- Authentication State Provider ---
-// This simple provider will determine if a user is logged in.
-// In a real app, you'd check for a token in secure storage.
-final authStateProvider = StateProvider<bool>((ref) {
-  // TODO: Replace this with actual logic to check for a stored auth token.
-  // For example:
-  // final token = await ref.read(secureStorageServiceProvider).getToken();
-  // return token != null;
-  return false; // Default to not logged in
-});
-
+import 'package:glowscan_app/features/auth/screens/splash_screen.dart';
 
 void main() {
-  // It's good practice to wrap the app in a ProviderScope for Riverpod
   runApp(const ProviderScope(child: MyApp()));
 }
 
-class MyApp extends ConsumerWidget {
+class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Watch the authentication state
-    final bool isLoggedIn = ref.watch(authStateProvider);
-
+  Widget build(BuildContext context) {
     return MaterialApp(
       title: 'GlowScan',
-      // Remove the debug banner in the top-right corner
       debugShowCheckedModeBanner: false,
-      // Apply the custom theme we created
       theme: AppTheme.themeData,
-      // The home property determines the first screen to show.
-      // If the user is logged in, show the MainScreen (with the nav bar).
-      // Otherwise, show the OnboardingScreen.
-      home: isLoggedIn ? const MainScreen() : const OnboardingScreen(),
+      home: const AuthWrapper(),
+    );
+  }
+}
+
+class AuthWrapper extends ConsumerStatefulWidget {
+  const AuthWrapper({super.key});
+
+  @override
+  ConsumerState<AuthWrapper> createState() => _AuthWrapperState();
+}
+
+class _AuthWrapperState extends ConsumerState<AuthWrapper> {
+  // This provider checks if onboarding has been completed.
+  final Future<bool> _onboardingCompleted =
+      SharedPreferences.getInstance().then((prefs) {
+    return prefs.getBool('onboarding_completed') ?? false;
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    // Check the user's login status as soon as the app starts.
+    ref.read(authProvider.notifier).checkAuthStatus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // This line is the key: it listens for any change to the authProvider's state.
+    final isLoggedIn = ref.watch(authProvider);
+
+    return FutureBuilder<bool>(
+      future: _onboardingCompleted,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const SplashScreen();
+        }
+
+        final bool onboardingCompleted = snapshot.data ?? false;
+
+        if (onboardingCompleted) {
+          // If onboarding is done, the `isLoggedIn` variable will control the screen.
+          // When you log in, `isLoggedIn` becomes true, and this will rebuild to show `MainScreen`.
+          // When you log out, it becomes false, showing `LoginScreen`.
+          return isLoggedIn ? const MainScreen() : const LoginScreen();
+        } else {
+          // If onboarding has never been completed, show it.
+          return const OnboardingScreen();
+        }
+      },
     );
   }
 }

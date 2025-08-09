@@ -13,11 +13,12 @@ class AnalysisResult {
 }
 
 class ScanResultsScreen extends StatelessWidget {
-  const ScanResultsScreen({super.key});
+  ScanResultsScreen({super.key});
 
   // In a real app, you would pass the actual result object to this screen
-  final AnalysisResult mockResult = const AnalysisResult(
-    imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDTAajATdLuLH6Yo7nl9bjNmLrEqdyHdqMAdEqGQd_v0o0eXBnOtDgF6qsHTkgIt7zvy-Xfo_c-KFVgyP9V9rVaTv4InXiIsJlRJ8Z1GBWRdvj1p9ltgCZYy5ZdXuSvaxlxZ8iJBGuncTc3VcFvDT8ECDzi38KEBqiCMlwapDR2xVTYSTtCaeB67ORaaJ1qm1MlepT4wjdTIsJAK1OgKqUHEQ4nOxZmcu5_OEhNdOiNGYx35e3vkipgv6CpLh3ITSnYm9wcxqyY6rvI',
+  final AnalysisResult mockResult = AnalysisResult(
+    imageUrl:
+        'https://lh3.googleusercontent.com/aida-public/AB6AXuDTAajATdLuLH6Yo7nl9bjNmLrEqdyHdqMAdEqGQd_v0o0eXBnOtDgF6qsHTkgIt7zvy-Xfo_c-KFVgyP9V9rVaTv4InXiIsJlRJ8Z1GBWRdvj1p9ltgCZYy5ZdXuSvaxlxZ8iJBGuncTc3VcFvDT8ECDzi38KEBqiCMlwapDR2xVTYSTtCaeB67ORaaJ1qm1MlepT4wjdTIsJAK1OgKqUHEQ4nOxZmcu5_OEhNdOiNGYx35e3vkipgv6CpLh3ITSnYm9wcxqyY6rvI',
     scores: {
       'Hydration': 85,
       'Wrinkles': 70,
@@ -52,8 +53,8 @@ class ScanResultsScreen extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Text('Skin Health Scores', style: AppTheme.heading2),
             ),
             GridView.builder(
@@ -73,8 +74,8 @@ class ScanResultsScreen extends StatelessWidget {
                 return _ScoreCard(title: key, score: value);
               },
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 24, 16, 12),
               child: Text('Recommended Next Steps', style: AppTheme.heading2),
             ),
             _buildActionButtons(context),
@@ -98,10 +99,14 @@ class ScanResultsScreen extends StatelessWidget {
                 // Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RoutineScreen()));
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEE3E79), // Slightly different primary color from design
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                backgroundColor: const Color(
+                    0xFFEE3E79), // Slightly different primary color from design
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22)),
               ),
-              child: const Text('View Personalized Routine', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              child: const Text('View Personalized Routine',
+                  style: TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold)),
             ),
           ),
           const SizedBox(height: 12),
@@ -120,9 +125,13 @@ class ScanResultsScreen extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 backgroundColor: AppTheme.surface,
                 side: BorderSide.none,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22)),
               ),
-              child: const Text('Save Results', style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold)),
+              child: const Text('Save Results',
+                  style: TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontWeight: FontWeight.bold)),
             ),
           ),
         ],

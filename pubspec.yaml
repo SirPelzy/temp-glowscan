@@ -11,6 +11,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  carousel_slider: ^5.0.0
+  google_sign_in: ^6.2.1
+  
+  
+  
   
   # Backend Connectivity & Data Handling
   dio: ^5.3.3                 # For making HTTP requests to your backend
@@ -21,8 +26,7 @@ dependencies:
   flutter_riverpod: ^2.4.0      # For managing app state
 
   # UI & UX
-  flutter_svg: ^2.0.7           # For using SVG images (like social logos)
-  carousel_slider: ^4.2.1       # For the onboarding tutorial
+  flutter_svg: ^2.2.0           # For using SVG images (like social logos)    # For the onboarding tutorial
   image_picker: ^1.0.4          # For camera and gallery access
   fl_chart: ^0.64.0             # For the progress trend graph
   url_launcher: ^6.1.14         # For opening affiliate links
@@ -47,8 +51,21 @@ flutter:
     - assets/fonts/
 
    #To add custom fonts, add a fonts section here
+
   fonts:
-     - family: Lexend
-       fonts:
-         - asset: assets/fonts/Lexend-VariableFont_wght.tff
-           weight: 700
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+
+    - family: Lexend
+      fonts:
+        - asset: assets/fonts/Lexend-Regular.ttf
+        - asset: assets/fonts/Lexend-Bold.ttf
+          weight: 700
+    
+    - family: Material Icons
+      fonts:
+        - asset: assets/fonts/MaterialIcons-Regular.otf
+          weight: 700

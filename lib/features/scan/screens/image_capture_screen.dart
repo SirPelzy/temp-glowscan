@@ -55,10 +55,13 @@ class _ImageCaptureScreenState extends State<ImageCaptureScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
-                icon: SvgPicture.asset('assets/images/x-close.svg', colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn)),
+                icon: SvgPicture.asset('assets/images/x-close.svg',
+                    colorFilter:
+                        const ColorFilter.mode(Colors.white, BlendMode.srcIn)),
                 onPressed: () => Navigator.of(context).pop(),
               ),
-              const Text('Scan', style: AppTheme.heading2.copyWith(color: Colors.white)),
+              Text('Scan',
+                  style: AppTheme.heading2.copyWith(color: Colors.white)),
               const SizedBox(width: 48), // To balance the IconButton
             ],
           ),
@@ -104,7 +107,10 @@ class _ImageCaptureScreenState extends State<ImageCaptureScreen> {
     );
   }
 
-  Widget _buildControlButton({required String iconPath, required VoidCallback onPressed, bool isShutter = false}) {
+  Widget _buildControlButton(
+      {required String iconPath,
+      required VoidCallback onPressed,
+      bool isShutter = false}) {
     return InkWell(
       onTap: onPressed,
       borderRadius: BorderRadius.circular(50),

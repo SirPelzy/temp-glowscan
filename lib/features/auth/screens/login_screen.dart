@@ -1,81 +1,124 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glowscan_app/core/providers/auth_provider.dart';
 import 'package:glowscan_app/core/theme/app_theme.dart';
+import 'package:glowscan_app/features/auth/screens/signup_screen.dart';
+import 'package:glowscan_app/features/common/widgets/main_navigation.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _isLoading = false;
+
+  Future<void> _handleGoogleSignIn() async {
+    setState(() => _isLoading = true);
+    final success = await ref.read(authProvider.notifier).signInWithGoogle();
+    if (!mounted) return;
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Google Sign-In failed. Please try again.')),
+      );
+    }
+    // The AuthWrapper will handle navigation automatically on success
+    setState(() => _isLoading = false);
+  }
+
+  Future<void> _handleEmailLogin() async {
+    if (_formKey.currentState!.validate()) {
+      setState(() => _isLoading = true);
+      final success = await ref.read(authProvider.notifier).signInWithEmail(
+            email: _emailController.text,
+            password: _passwordController.text,
+          );
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+
+      if (success) {
+        // Redirect to MainScreen on success
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const MainScreen()),
+        );
+      } else {
+        // Show error if login failed
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Login failed. Please check your credentials.'),
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Container(
-                height: 218,
-                decoration: const BoxDecoration(
-                  image: DecorationImage(
-                    // Replace with your actual image asset
-                    image: NetworkImage('https://lh3.googleusercontent.com/aida-public/AB6AXuBY__IHZWi8QIWoM6bZZvDZxVINS_6FUPpBPfYGOjM7h9hg3EfolOXzOyLLYuvbHL2yuLAx-u76AcAMLn3uNwzX8K0zzUusUjhu4wwPnngjHK3HDcRHOQkr51R0lNkOnSN-Wltc6wTmYRdlMf-vM7015OAy1ttukV8Vh-IwM2HwVO85A47tLCxvjG71YGFwThYq5dsXVJ1BYdVwm2fN4OjpQaIokSqykWXR0fCZXhZ0nBsqU0yZFZ3sufoCcPsvyL2dclFUjhNlXfy8'),
-                    fit: BoxFit.cover,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('Welcome Back!',
+                      style: AppTheme.heading1, textAlign: TextAlign.center),
+                  const SizedBox(height: 48),
+                  _buildSocialButton(
+                      'Continue with Google', _handleGoogleSignIn),
+                  const SizedBox(height: 24),
+                  const Text('OR LOG IN WITH EMAIL',
+                      style: AppTheme.subtitle, textAlign: TextAlign.center),
+                  const SizedBox(height: 24),
+                  TextFormField(
+                    controller: _emailController,
+                    decoration: const InputDecoration(labelText: 'Email'),
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) =>
+                        value!.isEmpty ? 'Please enter your email' : null,
                   ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text('Welcome to GlowScan', style: AppTheme.heading1, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Text(
-                  'Analyze your skin and get a personalized skincare routine.',
-                  style: AppTheme.bodyText.copyWith(color: AppTheme.textPrimary),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Column(
-                  children: [
-                    _buildSocialButton('Continue with Google', () {
-                      // TODO: Implement Google Sign-In
-                    }),
-                    const SizedBox(height: 12),
-                    _buildSocialButton('Continue with Facebook', () {
-                      // TODO: Implement Facebook Sign-In
-                    }),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 44,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          // TODO: Navigate to Email Sign-Up screen
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primary,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        child: Text(
-                          'Sign up with Email',
-                          style: AppTheme.bodyText.copyWith(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white),
-                        ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _passwordController,
+                    decoration: const InputDecoration(labelText: 'Password'),
+                    obscureText: true,
+                    validator: (value) =>
+                        value!.isEmpty ? 'Please enter your password' : null,
+                  ),
+                  const SizedBox(height: 32),
+                  if (_isLoading)
+                    const Center(child: CircularProgressIndicator())
+                  else
+                    ElevatedButton(
+                      onPressed: _handleEmailLogin,
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        backgroundColor: AppTheme.primary,
+                        foregroundColor: Colors.white,
                       ),
+                      child: const Text('Continue'),
                     ),
-                  ],
-                ),
+                  const SizedBox(height: 24),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) => const SignUpScreen())),
+                    child: const Text('New here? Sign up'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 24),
-              TextButton(
-                onPressed: () {
-                  // TODO: Navigate to actual email/password login form
-                },
-                child: Text(
-                  'Already have an account? Log in',
-                  style: AppTheme.bodyText.copyWith(fontSize: 14, color: AppTheme.textSecondary, decoration: TextDecoration.underline),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -83,20 +126,13 @@ class LoginScreen extends StatelessWidget {
   }
 
   Widget _buildSocialButton(String text, VoidCallback onPressed) {
-    return SizedBox(
-      width: double.infinity,
-      height: 44,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          backgroundColor: AppTheme.surface,
-          side: BorderSide.none,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        child: Text(
-          text,
-          style: AppTheme.bodyText.copyWith(fontWeight: FontWeight.bold, fontSize: 14),
-        ),
+    return OutlinedButton.icon(
+      icon: SvgPicture.asset('assets/images/google_logo.svg',
+          width: 20), // You will need to add a google_logo.svg
+      onPressed: onPressed,
+      label: Text(text),
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(vertical: 16),
       ),
     );
   }
